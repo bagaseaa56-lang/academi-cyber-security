@@ -1,109 +1,94 @@
-// Lightweight, robust app glue for Cyber Security Academy
-// Replaces a corrupted version with defensive DOM access.
+// ======================================================
+// CYBER SECURITY ACADEMY PRO
+// app.js  — main application glue
+// ======================================================
 
-// Ensure `user` is available via storage.js
+// Cached reference to the current user; refreshed on login/reload.
 let user = typeof getUserData === 'function' ? getUserData() : { name: '' };
 
-function login(){
-  const input = document.getElementById('studentName');
-  if(!input) return;
-  const nama = input.value.trim();
-  if(!nama) {
-    alert('Masukkan nama terlebih dahulu');
-    return;
-  }
-  if(typeof saveUser === 'function') saveUser(nama);
-  user = typeof getUserData === 'function' ? getUserData() : { name: nama };
-  if(typeof playSound === 'function') playSound('login');
-  showDashboard();
-}
+// ==========================
+// VIEW SYSTEM  (single, canonical)
+// All navigation goes through hideAllViews() + show the target panel.
+// animation.js showPage() and script.js showSection() are retired.
+// ==========================
 
-function hideAllViews(){
+function hideAllViews() {
   document.querySelectorAll('.view-panel').forEach(panel => {
     panel.classList.remove('active');
     panel.classList.add('hidden');
   });
 }
 
-function showDashboard(){
+function showViewPanel(id) {
   hideAllViews();
-  const target = getUserRole() === 'guru' ? document.getElementById('adminView') : document.getElementById('studentView');
-  if(target){
-    target.classList.remove('hidden');
-    target.classList.add('active');
-  }
-
-  const namaEl = document.getElementById('namaSiswa') || document.querySelector('[data-template-id="learner-name"]');
-  if(namaEl) namaEl.innerHTML = (user && user.name) ? user.name : '';
-
-  if(typeof loadDashboard === 'function') loadDashboard();
-  if(typeof updateLeaderboard === 'function') updateLeaderboard();
-}
-
-function showLoginPage(){
-  hideAllViews();
-  const loginPageEl = document.getElementById('loginPage');
-  if(loginPageEl){
-    loginPageEl.classList.remove('hidden');
-    loginPageEl.classList.add('active');
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.remove('hidden');
+    el.classList.add('active');
   }
 }
 
-function showLearningPage(){
-  hideAllViews();
-  const learningEl = document.getElementById('learningPage');
-  if(learningEl){
-    learningEl.classList.remove('hidden');
-    learningEl.classList.add('active');
-  }
-}
+// ==========================
+// NAMED PAGE HELPERS
+// ==========================
 
-function showMissionPage(){
-  hideAllViews();
-  const missionEl = document.getElementById('missionPage');
-  if(missionEl){
-    missionEl.classList.remove('hidden');
-    missionEl.classList.add('active');
-  }
+function showLoginPage()       { showViewPanel('loginPage'); }
+function showDashboard() {
+  showViewPanel(getUserRole() === 'guru' ? 'adminView' : 'studentView');
+  updateStatistic();
+  if (typeof loadDashboard    === 'function') loadDashboard();
+  if (typeof updateLeaderboard === 'function') updateLeaderboard();
 }
+function showLearningPage()    { showViewPanel('learningPage'); }
+function showMissionPage()     { showViewPanel('missionPage'); }
+function showAchievementsPage(){ showViewPanel('achievementsPage'); }
 
-function showAchievementsPage(){
-  hideAllViews();
-  const achievementEl = document.getElementById('achievementsPage');
-  if(achievementEl){
-    achievementEl.classList.remove('hidden');
-    achievementEl.classList.add('active');
-  }
-}
+// ==========================
+// LOGIN / LOGOUT
+// ==========================
 
-function loginAs(role){
+function loginAs(role) {
   const input = document.getElementById('loginName');
-  if(!input) return;
+  if (!input) return;
+
   const nama = input.value.trim();
-  if(!nama){
+  if (!nama) {
     alert('Masukkan nama terlebih dahulu');
     return;
   }
-  let current = getUserData();
+
+  let current  = getUserData();
   current.name = nama;
   current.role = role;
   saveUserData(current);
   localStorage.setItem(STORAGE.NAME, nama);
+
   user = getUserData();
+  if (typeof playSound === 'function') playSound('login');
+
+  // Award First Login badge once
+  if (typeof unlockBadge === 'function') unlockBadge('Cyber Rookie');
+
   showDashboard();
 }
 
-function getUserRole(){
-  return (getUserData().role || 'siswa');
+function getUserRole() {
+  return getUserData().role || 'siswa';
 }
 
-function logout(){
-  if(typeof removeUser === 'function') removeUser();
-  location.reload();
+function logout() {
+  if (confirm('Yakin ingin keluar?')) {
+    if (typeof removeUser === 'function') removeUser();
+    location.reload();
+  }
 }
 
-function openMenu(menu){
-  switch(menu){
+// ==========================
+// MENU ROUTER
+// ==========================
+
+function openMenu(menu) {
+  switch (menu) {
     case 'Dashboard':
     case 'home':
       showDashboard();
@@ -118,63 +103,115 @@ function openMenu(menu){
     case 'Achievements':
       showAchievementsPage();
       break;
-    case 'quiz': if(typeof showPage==='function') showPage('quiz'); if(typeof startQuiz==='function') startQuiz(); break;
-    case 'certificate': if(typeof showPage==='function') showPage('certificate'); if(typeof loadCertificate==='function') loadCertificate(); break;
-    case 'game': if(typeof showPage==='function') showPage('game'); break;
-    case 'leaderboard': if(typeof showPage==='function') showPage('leaderboardPage'); if(typeof displayLeaderboard==='function') displayLeaderboard(); break;
+    case 'quiz':
+      showViewPanel('quizPage');
+      if (typeof startQuiz === 'function') startQuiz();
+      break;
+    case 'certificate':
+      showViewPanel('certificatePage');
+      if (typeof loadCertificate  === 'function') loadCertificate();
+      if (typeof checkCertificate === 'function') checkCertificate();
+      break;
+    case 'game':
+      showViewPanel('gamePage');
+      break;
+    case 'leaderboard':
+      showViewPanel('leaderboardPage');
+      if (typeof displayLeaderboard === 'function') displayLeaderboard();
+      break;
     default:
-      if(typeof showPage==='function') showPage(menu);
+      showViewPanel(menu);
       break;
   }
 }
 
-// Update visible stats safely
-function updateStatistic(){
-  const data = (typeof getUserData==='function') ? getUserData() : user;
-  const xp = document.getElementById('xp'); if(xp) xp.innerHTML = data.xp;
-  const level = document.getElementById('level'); if(level) level.innerHTML = (typeof getLevelName==='function')?getLevelName():data.level;
-  const badge = document.getElementById('badge'); if(badge) badge.innerHTML = (data.badge && data.badge.length)?data.badge.length:0;
-  const progress = document.getElementById('progressText'); if(progress) progress.innerHTML = (data.progress!==undefined)?(data.progress+'%'):'0%';
+// ==========================
+// STAT UPDATES  (textContent — XSS-safe)
+// ==========================
 
-  const xpLarge = document.getElementById('xpLarge'); if(xpLarge) xpLarge.innerHTML = data.xp;
-  const levelLarge = document.getElementById('levelLarge'); if(levelLarge) levelLarge.innerHTML = (typeof getLevelName==='function')?getLevelName():data.level;
-  const badgeLarge = document.getElementById('badgeLarge'); if(badgeLarge) badgeLarge.innerHTML = (data.badge && data.badge.length)?data.badge.length:0;
+function updateStatistic() {
+  const data = typeof getUserData === 'function' ? getUserData() : user;
+
+  const set = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+
+  set('xp',          data.xp);
+  set('xpLarge',     data.xp);
+  set('level',       typeof getLevelName === 'function' ? getLevelName() : data.level);
+  set('levelLarge',  typeof getLevelName === 'function' ? getLevelName() : data.level);
+  set('badge',       Array.isArray(data.badge) ? data.badge.length : 0);
+  set('badgeLarge',  Array.isArray(data.badge) ? data.badge.length : 0);
+  set('progressText', (data.progress !== undefined ? data.progress : 0) + '%');
 }
 
-function updateProfile(){
-  const user = (typeof getUserData==='function')?getUserData():{name:'',xp:0};
-  const nameEl = document.getElementById('profileName'); if(nameEl) nameEl.innerHTML = user.name || '';
-  const xpEl = document.getElementById('profileXP'); if(xpEl) xpEl.innerHTML = user.xp || 0;
-  const levelEl = document.getElementById('profileLevel'); if(levelEl) levelEl.innerHTML = (typeof getLevelName==='function')?getLevelName():user.level;
-  const progress = (user.xp || 0)/5000*100; const progressEl = document.getElementById('profileXpProgress'); if(progressEl && progressEl.style) progressEl.style.width = progress+'%';
-  if(typeof loadBadges === 'function') loadBadges();
+function updateProfile() {
+  const data = typeof getUserData === 'function' ? getUserData() : { name: '', xp: 0 };
+
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+  set('profileName',  data.name  || '');
+  set('profileXP',    data.xp    || 0);
+  set('profileLevel', typeof getLevelName === 'function' ? getLevelName() : data.level);
+
+  const pct      = Math.min(((data.xp || 0) / 5000) * 100, 100);
+  const progEl   = document.getElementById('profileXpProgress');
+  if (progEl && progEl.style) progEl.style.width = pct + '%';
+
+  if (typeof loadBadges === 'function') loadBadges();
 }
 
-// Dark mode toggle if element exists
+// ==========================
+// completeMaterial  (was a no-op — now awards real XP/progress)
+// ==========================
+
+function completeMaterial(id) {
+  const mat = typeof materiData !== 'undefined'
+    ? materiData.find(m => m.id === id)
+    : null;
+
+  const xpReward       = mat ? mat.xp : 50;
+  const progressReward = 10;   // each module = 10% progress
+
+  if (typeof addXP       === 'function') addXP(xpReward);
+  if (typeof addProgress === 'function') addProgress(progressReward);
+  if (typeof unlockBadge === 'function') unlockBadge('Material Hunter');
+
+  if (typeof showToast === 'function') {
+    showToast('✅ Modul selesai! +' + xpReward + ' XP');
+  }
+}
+
+// ==========================
+// DARK MODE
+// ==========================
+
 let dark = false;
-document.addEventListener('DOMContentLoaded', ()=>{
+document.addEventListener('DOMContentLoaded', () => {
   const btn = document.getElementById('darkMode');
-  if(btn) btn.addEventListener('click', ()=>{
-    dark = !dark; document.body.classList.toggle('dark'); if(typeof saveTheme==='function') saveTheme(dark? 'dark':'light');
+  if (btn) btn.addEventListener('click', () => {
+    dark = !dark;
+    document.body.classList.toggle('dark', dark);
+    if (typeof saveTheme === 'function') saveTheme(dark ? 'dark' : 'light');
   });
 });
 
-// Auto-save loop (non-destructive)
-setInterval(()=>{
-  try{ if(typeof getUserData==='function' && getUserData().name){ if(typeof saveUserData==='function') saveUserData(getUserData()); updateStatistic(); } }catch(e){}
-},3000);
+// ==========================
+// INITIAL LOAD
+// ==========================
 
-// initial load
-window.addEventListener('load', ()=>{
-  try{
-    const nama = (typeof getUser === 'function')?getUser():'';
-    const hasDashboard = document.getElementById('dashboard') || document.getElementById('studentView');
-    if(nama && hasDashboard) showDashboard();
+window.addEventListener('load', () => {
+  try {
+    const nama = typeof getUser === 'function' ? getUser() : '';
+    if (nama && document.getElementById('studentView')) {
+      user = getUserData();
+      showDashboard();
+    } else {
+      showLoginPage();
+    }
     updateStatistic();
-  }catch(e){}
+  } catch (e) {
+    // silently ignore startup errors
+  }
 });
-
-// safe fallback functions for missing utilities
-function completeMaterial(id){ if(typeof addXP==='function') addXP(0); if(typeof addProgress==='function') addProgress(0); if(typeof addBadge==='function') addBadge('Material Completed'); }
-
-// Export nothing; functions are global for other scripts to call

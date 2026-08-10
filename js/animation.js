@@ -1,252 +1,45 @@
 // ======================================================
 // CYBER SECURITY ACADEMY PRO
-// animation.js
+// animation.js  — visual effects only
 // ======================================================
 
-
-
-// ==========================
-// SPLASH SCREEN
-// ==========================
-
-
-let loading=0;
-
-
-let loaderInterval =
-setInterval(()=>{
-
-
-loading+=5;
-
-
-
-let bar =
-document.getElementById(
-"loadingBar"
-);
-
-
-
-if(bar){
-
-
-bar.style.width=
-loading+"%";
-
-
-}
-
-
-
-if(loading>=100){
-
-
-clearInterval(
-loaderInterval
-);
-
-
-
-setTimeout(()=>{
-
-
-let loader =
-document.getElementById(
-"loader"
-);
-
-
-
-if(loader){
-
-
-loader.style.opacity="0";
-
-
-setTimeout(()=>{
-
-
-loader.remove();
-
-
-},500);
-
-
-}
-
-
-
-},500);
-
-
-
-}
-
-
-
-},100);
-
-
-
-
-
-
+// NOTE: Page navigation is handled exclusively by app.js (showViewPanel /
+// openMenu). The old showPage() and showSection() functions have been removed
+// to eliminate the three-way view-system conflict.
 
 // ==========================
-// PAGE TRANSITION
+// CYBER PARTICLE BACKGROUND
 // ==========================
 
+function createParticles() {
+  // Avoid creating a second set if already present
+  if (document.getElementById('particles')) return;
 
-function showPage(id){
+  const container = document.createElement('div');
+  container.id    = 'particles';
+  container.setAttribute('aria-hidden', 'true');
+  container.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;';
+  document.body.appendChild(container);
 
-
-
-let pages =
-document.querySelectorAll(
-"section"
-);
-
-
-
-pages.forEach(
-page=>{
-
-
-page.classList.add(
-"hidden"
-);
-
-
-});
-
-
-
-let target =
-document.getElementById(id);
-
-
-
-if(target){
-
-
-target.classList.remove(
-"hidden"
-);
-
-
-
-target.classList.add(
-"fade-in"
-);
-
-
-
+  // Limit to 40 particles (down from 80) for better low-end performance
+  for (let i = 0; i < 40; i++) {
+    const p          = document.createElement('span');
+    p.className      = 'particle';
+    p.style.left     = Math.random() * 100 + '%';
+    p.style.animationDelay    = Math.random() * 5 + 's';
+    p.style.animationDuration = (3 + Math.random() * 5) + 's';
+    container.appendChild(p);
+  }
 }
-
-
-
-}
-
-
-
-
-
-
-
-// ==========================
-// CYBER PARTICLE
-// ==========================
-
-
-function createParticles(){
-
-
-
-let container =
-document.createElement(
-"div"
-);
-
-
-
-container.id=
-"particles";
-
-
-
-document.body.appendChild(
-container
-);
-
-
-
-for(
-let i=0;
-i<80;
-i++
-){
-
-
-
-let p =
-document.createElement(
-"span"
-);
-
-
-
-p.className=
-"particle";
-
-
-
-p.style.left=
-Math.random()*100+"%";
-
-
-
-p.style.animationDelay=
-Math.random()*5+"s";
-
-
-
-p.style.animationDuration=
-(
-3+
-Math.random()*5
-)
-+"s";
-
-
-
-container.appendChild(
-p
-);
-
-
-
-}
-
-
-
-}
-
-
-
-
 
 // ==========================
 // AUTO START
 // ==========================
 
-
-document.addEventListener(
-"DOMContentLoaded",
-()=>{
-
-
-createParticles();
-
-
+document.addEventListener('DOMContentLoaded', () => {
+  // Only create particles on devices that can likely handle them
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReduced) {
+    createParticles();
+  }
 });

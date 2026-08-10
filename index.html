@@ -42,6 +42,7 @@
     .locked { filter:grayscale(1); opacity:.5; }
     .view-panel { display:none; animation:reveal .35s ease both; }
     .view-panel.active { display:block; }
+    .view-panel.hidden { display:none !important; }
     @keyframes reveal { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
     .mobile-bar { display:none; }
     .toast { position:fixed; right:24px; bottom:24px; z-index:50; max-width:min(370px,calc(100% - 48px)); display:flex; align-items:center; gap:10px; padding:14px 17px; border:1px solid rgba(103,232,249,.3); border-radius:14px; color:#ecfeff; background:rgba(8,47,73,.95); box-shadow:0 20px 40px rgba(0,0,0,.35); opacity:0; transform:translateY(20px); pointer-events:none; transition:.3s ease; }
@@ -369,7 +370,7 @@
       </div>
      </section>
     </section>
-    <section id="adminView" class="view-panel" aria-labelledby="admin-dashboard-title">
+    <section id="adminView" class="view-panel hidden" aria-labelledby="admin-dashboard-title">
      <header class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between mb-8">
       <div>
        <p data-template-id="admin-welcome-label" class="canva-text eyebrow mb-2"></p>
@@ -497,6 +498,18 @@
   <div class="toast" id="toast" role="status" aria-live="polite">
    <i data-lucide="circle-check-big" class="w-5 h-5 text-cyan-200"></i><span id="toastText"></span>
   </div>
+  <!-- Quiz page (hidden by default, opened via openMenu('quiz')) -->
+  <div id="quizPage" class="view-panel hidden" style="display:none">
+    <div id="quizContainer" class="glass section-card p-6 max-w-3xl mx-auto mt-8">
+      <div class="flex items-center justify-between mb-4">
+        <span class="eyebrow">Soal <span id="questionNumber">1</span></span>
+        <span class="eyebrow">Nilai: <span id="score">0</span></span>
+      </div>
+      <p id="question" class="text-lg font-semibold mb-6"></p>
+      <div id="options" class="flex flex-col gap-3"></div>
+    </div>
+  </div>
+
   <!-- Quiz Summary Modal -->
   <div id="quizSummaryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
     <div id="quizSummaryCard" class="glass section-card p-6 rounded-2xl w-full max-w-lg transform scale-95 opacity-0 transition-all duration-200">
@@ -575,16 +588,22 @@
       });
       document.querySelectorAll("[data-admin-action]").forEach(button => button.addEventListener("click", () => showToast(button.dataset.adminAction + ".")));
       document.getElementById("mobileMenuButton").addEventListener("click", () => showToast("Switch between Student and Admin views from the desktop navigation."));
+
+      // Expose showToast globally so JS modules (badge.js, app.js, etc.) can call it
+      window.showToast = showToast;
     });
   </script>
   <!-- Local app scripts -->
-  <script src="js/data.js?v=2"></script>
-  <script src="js/storage.js?v=2"></script>
-  <script src="js/badge.js?v=2"></script>
-  <script src="js/leaderboard.js?v=2"></script>
-  <script src="js/animation.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
-  <script src="js/quiz.js?v=2"></script>
-  <script src="js/script.js?v=2"></script>
+  <script src="js/data.js?v=3"></script>
+  <script src="js/storage.js?v=3"></script>
+  <script src="js/sound.js?v=3"></script>
+  <script src="js/badge.js?v=3"></script>
+  <script src="js/leaderboard.js?v=3"></script>
+  <script src="js/animation.js?v=3"></script>
+  <script src="js/game.js?v=3"></script>
+  <script src="js/certificate.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
+  <script src="js/quiz.js?v=3"></script>
+  <script src="js/script.js?v=3"></script>
  </body>
 </html>
