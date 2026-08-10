@@ -47,25 +47,24 @@ function showQuestion() {
   const data = quizQuestions[quizIndex];
 
   const numEl = document.getElementById('questionNumber');
-  if (numEl) numEl.textContent = quizIndex + 1;
+  if (numEl) numEl.textContent = quizIndex + 1 + ' / ' + quizQuestions.length;
 
-  // Use textContent — question text comes from controlled quizData, but
-  // keep it safe in case data ever comes from an external source.
+  // textContent is XSS-safe for the question text
   const questionEl = document.getElementById('question');
   if (questionEl) questionEl.textContent = data.question;
 
-  let html = '';
-  data.options.forEach((option, index) => {
-    html += `
-      <button
-        class="quiz-option w-full bg-slate-700 p-4 rounded-xl text-left hover:bg-cyan-600 transition"
-        onclick="checkAnswer(${index})">
-        ${String.fromCharCode(65 + index)}. ${option}
-      </button>`;
-  });
-
+  // Build options using DOM methods — no innerHTML with user/external data
   const optionsEl = document.getElementById('options');
-  if (optionsEl) optionsEl.innerHTML = html;
+  if (optionsEl) {
+    optionsEl.innerHTML = '';
+    data.options.forEach((option, index) => {
+      const btn       = document.createElement('button');
+      btn.className   = 'quiz-option w-full bg-slate-700 p-4 rounded-xl text-left hover:bg-cyan-600 transition';
+      btn.textContent = String.fromCharCode(65 + index) + '. ' + option;
+      btn.addEventListener('click', () => checkAnswer(index));
+      optionsEl.appendChild(btn);
+    });
+  }
 
   startTimer();
 }
@@ -77,15 +76,12 @@ function showQuestion() {
 function startTimer() {
   quizTime = 20;
 
-  // Re-use existing timer element, or insert into the quiz container.
-  // The container used here is 'quizContainer' (added to HTML) with a
-  // fallback to the document body so the timer always works.
   let timerEl = document.getElementById('quizTimer');
   if (!timerEl) {
-    timerEl            = document.createElement('div');
-    timerEl.id         = 'quizTimer';
-    timerEl.className  = 'text-red-400 font-bold mt-4 mb-2';
-    const container    = document.getElementById('quizContainer') || document.body;
+    timerEl           = document.createElement('div');
+    timerEl.id        = 'quizTimer';
+    timerEl.className = 'text-red-400 font-bold mt-4 mb-2';
+    const container   = document.getElementById('quizContainer') || document.body;
     container.prepend(timerEl);
   }
 
@@ -98,9 +94,19 @@ function startTimer() {
 
     if (quizTime <= 0) {
       clearInterval(quizTimer);
-      nextQuestion();
+      // Time up — show correct answer briefly then advance
+      _highlightTimeout();
     }
   }, 1000);
+}
+
+/* Internal — highlight correct on timeout then advance */
+function _highlightTimeout() {
+  const buttons = document.querySelectorAll('.quiz-option');
+  buttons.forEach(btn => { btn.disabled = true; });
+  const data = quizQuestions[quizIndex];
+  if (buttons[data.answer]) buttons[data.answer].classList.add('bg-yellow-500');
+  setTimeout(() => nextQuestion(), 1200);
 }
 
 /* ==========================
@@ -113,19 +119,43 @@ function checkAnswer(index) {
   const data    = quizQuestions[quizIndex];
   const buttons = document.querySelectorAll('.quiz-option');
 
+  // Disable all buttons immediately to prevent double-click
   buttons.forEach(btn => { btn.disabled = true; });
 
   if (index === data.answer) {
     buttons[index].classList.add('bg-green-600');
     quizScore += 5;
     addXP(25);
+    if (typeof playSound === 'function') playSound('correct');
   } else {
     buttons[index].classList.add('bg-red-600');
     if (buttons[data.answer]) buttons[data.answer].classList.add('bg-green-600');
+    if (typeof playSound === 'function') playSound('wrong');
   }
 
   const scoreEl = document.getElementById('score');
   if (scoreEl) scoreEl.textContent = quizScore;
+
+  // Show "Next" button so the user can advance at their own pace
+  _showNextButton();
+}
+
+function _showNextButton() {
+  const optionsEl = document.getElementById('options');
+  if (!optionsEl) { setTimeout(() => nextQuestion(), 1200); return; }
+
+  // Avoid adding a second Next button if one already exists
+  if (document.getElementById('quizNextBtn')) return;
+
+  const btn       = document.createElement('button');
+  btn.id          = 'quizNextBtn';
+  btn.className   = 'cyber-button mt-5 w-full';
+  btn.textContent = quizIndex + 1 >= quizQuestions.length ? 'Lihat Hasil ▶' : 'Soal Berikutnya ▶';
+  btn.addEventListener('click', () => {
+    btn.remove();
+    nextQuestion();
+  });
+  optionsEl.appendChild(btn);
 }
 
 /* ==========================
@@ -145,38 +175,49 @@ function finishQuiz() {
   quizFinished = true;
   clearInterval(quizTimer);
 
+  // Remove timer
+  const timerEl = document.getElementById('quizTimer');
+  if (timerEl) timerEl.remove();
+
   const finalXP = quizScore * 10;
   addXP(finalXP);
 
-  if (quizScore >= 16) {          // 16/20 correct = score of 80
+  // quizScore is points (5 per question). 16 correct = 80 points
+  if (quizScore >= 80) {
     unlockBadge('Quiz Master');
+  }
+  // Perfect score bonus
+  if (quizScore === 100) {
+    unlockBadge('Perfect Cyber');
   }
 
   saveQuizScore(quizScore);
+  cekBadge(quizScore);   // show badge toast based on score tier
 
   // Show result in question area
   const questionEl = document.getElementById('question');
   if (questionEl) {
-    questionEl.innerHTML = `
-      <div class="text-center">
-        <h2 class="text-4xl text-cyan-400">Quiz Selesai 🎉</h2>
-        <p class="text-2xl mt-5">Nilai: ${quizScore}</p>
-        <p class="mt-3">Reward XP: ${finalXP}</p>
-        <button onclick="startQuiz()" class="mt-6 bg-cyan-500 px-6 py-3 rounded-xl">
-          Ulangi Quiz
-        </button>
-      </div>`;
+    // Safe: quizScore and finalXP are numbers only
+    questionEl.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'text-center';
+    wrap.innerHTML =
+      '<h2 class="text-4xl text-cyan-400">Quiz Selesai 🎉</h2>' +
+      '<p class="text-2xl mt-5">Nilai: ' + quizScore + '</p>' +
+      '<p class="mt-3">Reward XP: +' + finalXP + '</p>';
+    const retryBtn       = document.createElement('button');
+    retryBtn.className   = 'mt-6 cyber-button';
+    retryBtn.textContent = 'Ulangi Quiz';
+    retryBtn.addEventListener('click', startQuiz);
+    wrap.appendChild(retryBtn);
+    questionEl.appendChild(wrap);
   }
 
   const optionsEl = document.getElementById('options');
   if (optionsEl) optionsEl.innerHTML = '';
 
-  // Remove timer display when quiz is done
-  const timerEl = document.getElementById('quizTimer');
-  if (timerEl) timerEl.remove();
-
   // Show summary modal
-  try { showQuizSummary(quizScore, finalXP); } catch (e) { /* silent fallback */ }
+  try { showQuizSummary(quizScore, finalXP); } catch (e) { /* silent */ }
 }
 
 /* ==========================
@@ -222,18 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const closeBtn = document.getElementById('modalClose');
   const retryBtn = document.getElementById('modalRetry');
   const dashBtn  = document.getElementById('modalDashboard');
-
   if (closeBtn) closeBtn.addEventListener('click', closeQuizSummary);
   if (retryBtn) retryBtn.addEventListener('click', () => { closeQuizSummary(); startQuiz(); });
   if (dashBtn)  dashBtn.addEventListener('click',  () => { closeQuizSummary(); openMenu('home'); });
 });
-
-/* ==========================
-   QUIZ BADGE (perfect score)
-========================== */
-
-function quizAchievement() {
-  if (quizScore === 100) {
-    unlockBadge('Perfect Cyber');
-  }
-}

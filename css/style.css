@@ -461,6 +461,16 @@ aside h2{
         0 0 20px #06b6d4;
 }
 
+body{font-size:15px}
+.login-card{padding:22px}
+.hero{padding:30px}
+
+}
+
+/* ==========================
+   Quiz Sections
+========================== */
+
 #quiz{
     padding:50px;
     min-height:100vh;
@@ -549,12 +559,10 @@ font-size:16px;
 background:#1b5f82;
 }
 
-/* Jawaban Benar */
 .option.correct{
 background:#10b981;
 }
 
-/* Jawaban Salah */
 .option.wrong{
 background:#ef4444;
 }
@@ -579,24 +587,18 @@ font-size:18px;
 margin-top:10px;
 }
 
-/* Animasi Fade */
+/* ==========================
+   Animations
+========================== */
 
 .fade-in{
 animation:fadeIn .5s ease;
 }
 
 @keyframes fadeIn{
-from{
-opacity:0;
-transform:translateY(20px);
+from{ opacity:0; transform:translateY(20px); }
+to{   opacity:1; transform:translateY(0); }
 }
-to{
-opacity:1;
-transform:translateY(0);
-}
-}
-
-/* Efek Glow */
 
 .glow{
 box-shadow:
@@ -604,8 +606,6 @@ box-shadow:
 0 0 20px #06b6d4,
 0 0 40px #06b6d4;
 }
-
-/* Efek Hover Tombol */
 
 button:hover{
 transform:translateY(-3px);
@@ -618,22 +618,10 @@ input:focus{
     box-shadow:0 0 15px rgba(6,182,212,.4);
 }
 
-body{
-    transition:.3s;
-}
-
-main{
-    transition:.3s;
-}
-
-aside{
-    transition:.3s;
-}
-button{
-    transition:.3s ease;
-}
-
-}
+body{ transition:.3s; }
+main{ transition:.3s; }
+aside{ transition:.3s; }
+button{ transition:.3s ease; }
 
 .quiz-option{
 

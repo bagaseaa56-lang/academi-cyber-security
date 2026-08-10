@@ -45,13 +45,24 @@ function defaultUser() {
 // ==========================
 
 function saveUserData(data) {
-  localStorage.setItem(STORAGE.USER, JSON.stringify(data));
-  updateDatabase(data);
+  try {
+    localStorage.setItem(STORAGE.USER, JSON.stringify(data));
+    updateDatabase(data);
+  } catch (e) {
+    // localStorage quota exceeded — fail silently rather than crash
+    console.warn('saveUserData: localStorage write failed', e);
+  }
 }
 
 function getUserData() {
-  const raw = localStorage.getItem(STORAGE.USER);
-  return raw ? JSON.parse(raw) : defaultUser();
+  try {
+    const raw = localStorage.getItem(STORAGE.USER);
+    return raw ? JSON.parse(raw) : defaultUser();
+  } catch (e) {
+    // Corrupted JSON — reset to defaults
+    localStorage.removeItem(STORAGE.USER);
+    return defaultUser();
+  }
 }
 
 // ==========================
@@ -196,21 +207,29 @@ function getLevelName() {
 // ==========================
 
 function updateDatabase(user) {
-  const database = JSON.parse(localStorage.getItem(STORAGE.DATABASE)) || [];
-  const index    = database.findIndex(item => item.name === user.name);
-
-  if (index >= 0) {
-    database[index] = user;
-  } else {
-    database.push(user);
+  try {
+    const database = JSON.parse(localStorage.getItem(STORAGE.DATABASE) || '[]');
+    const index    = database.findIndex(item => item.name === user.name);
+    if (index >= 0) {
+      database[index] = user;
+    } else {
+      database.push(user);
+    }
+    // Cap leaderboard at 100 entries to avoid quota issues
+    database.sort((a, b) => b.xp - a.xp);
+    const trimmed = database.slice(0, 100);
+    localStorage.setItem(STORAGE.DATABASE, JSON.stringify(trimmed));
+  } catch (e) {
+    console.warn('updateDatabase: localStorage write failed', e);
   }
-
-  database.sort((a, b) => b.xp - a.xp);
-  localStorage.setItem(STORAGE.DATABASE, JSON.stringify(database));
 }
 
 function getLeaderboard() {
-  return JSON.parse(localStorage.getItem(STORAGE.DATABASE)) || [];
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE.DATABASE) || '[]');
+  } catch (e) {
+    return [];
+  }
 }
 
 // ==========================
@@ -279,6 +298,8 @@ function exportData() {
 // ==========================
 
 function resetAllData() {
-  localStorage.clear();
-  location.reload();
+  if (confirm('Yakin ingin menghapus semua data? Tindakan ini tidak dapat dibatalkan.')) {
+    localStorage.clear();
+    location.reload();
+  }
 }

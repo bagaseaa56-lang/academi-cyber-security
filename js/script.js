@@ -60,15 +60,20 @@ function toast(message) {
 }
 
 // ==========================
-// BADGE TOAST HELPER  (called after quiz score is known)
+// BADGE TOAST HELPER  (called after quiz finishes)
+// Stores the badge AND shows a toast
 // ==========================
 
 function cekBadge(score) {
+  // score is quiz points (5 per correct answer, max 100)
   if (score >= 90) {
-    toast('🥇 Cyber Expert');
+    if (typeof unlockBadge === 'function') unlockBadge('Cyber Legend');
+    toast('🥇 Cyber Legend — skor luar biasa!');
   } else if (score >= 70) {
-    toast('🥈 Intermediate');
+    if (typeof unlockBadge === 'function') unlockBadge('Ethical Hacker');
+    toast('🥈 Ethical Hacker — kerja bagus!');
   } else if (score >= 40) {
-    toast('🥉 Beginner');
+    if (typeof unlockBadge === 'function') unlockBadge('Cyber Hunter');
+    toast('🥉 Cyber Hunter — terus berlatih!');
   }
 }

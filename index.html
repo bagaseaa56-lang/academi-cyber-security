@@ -85,6 +85,14 @@
         <i data-lucide="book-open" class="w-5 h-5"></i>
         <span data-template-id="nav-learning" class="canva-text">Learning</span>
       </button>
+      <button class="side-link" type="button" data-view="quiz">
+        <i data-lucide="help-circle" class="w-5 h-5"></i>
+        <span class="canva-text">Quiz</span>
+      </button>
+      <button class="side-link" type="button" data-view="game">
+        <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        <span class="canva-text">Games</span>
+      </button>
       <button class="side-link" type="button" data-view="Missions">
         <i data-lucide="crosshair" class="w-5 h-5"></i>
         <span data-template-id="nav-missions" class="canva-text">Misi</span>
@@ -92,6 +100,18 @@
       <button class="side-link" type="button" data-view="Achievements">
         <i data-lucide="award" class="w-5 h-5"></i>
         <span data-template-id="nav-achievements" class="canva-text">Prestasi</span>
+      </button>
+      <button class="side-link" type="button" data-view="leaderboard">
+        <i data-lucide="trophy" class="w-5 h-5"></i>
+        <span class="canva-text">Leaderboard</span>
+      </button>
+      <button class="side-link" type="button" data-view="certificate">
+        <i data-lucide="scroll-text" class="w-5 h-5"></i>
+        <span class="canva-text">Sertifikat</span>
+      </button>
+      <button class="side-link" type="button" onclick="logout()">
+        <i data-lucide="log-out" class="w-5 h-5"></i>
+        <span class="canva-text">Keluar</span>
       </button>
     </nav>
     <div class="absolute bottom-7 left-4 right-4 rounded-2xl border border-cyan-300/10 bg-cyan-400/5 p-4">
@@ -126,7 +146,7 @@
         </div>
         <div class="mt-8">
           <label class="block text-sm text-slate-400 mb-2" for="loginName">Nama Lengkap</label>
-          <input id="loginName" type="text" placeholder="Masukkan nama Anda" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none focus:border-cyan-400">
+          <input id="loginName" type="text" maxlength="50" placeholder="Masukkan nama Anda" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none focus:border-cyan-400">
         </div>
       </div>
     </section>
@@ -234,8 +254,8 @@
         <i data-lucide="user-round" class="w-5 h-5"></i>
        </div>
        <div>
-        <p data-template-id="learner-name" class="canva-text text-sm font-bold"></p>
-        <p data-template-id="learner-level" class="canva-text text-xs"></p>
+        <p id="namaSiswa" data-template-id="learner-name" class="canva-text text-sm font-bold"></p>
+        <p id="levelLarge" data-template-id="learner-level" class="canva-text text-xs"></p>
        </div>
       </section>
      </header>
@@ -260,22 +280,22 @@
        <div class="icon-shell">
         <i data-lucide="graduation-cap" class="w-5 h-5"></i>
        </div>
-       <p data-template-id="stat-lessons-label" class="canva-text mt-5 text-sm"></p>
-       <p data-template-id="stat-lessons-value" class="canva-text mt-1 font-bold"></p>
+       <p data-template-id="stat-lessons-label" class="canva-text mt-5 text-sm">Progress Belajar</p>
+       <p id="progressText" data-template-id="stat-lessons-value" class="canva-text mt-1 font-bold">0%</p>
       </article>
       <article data-template-id="stat-xp-card" class="canva-card stat-card glass section-card p-5">
        <div class="icon-shell">
         <i data-lucide="zap" class="w-5 h-5"></i>
        </div>
-       <p data-template-id="stat-xp-label" class="canva-text mt-5 text-sm"></p>
-       <p data-template-id="stat-xp-value" class="canva-text mt-1 font-bold"></p>
+       <p data-template-id="stat-xp-label" class="canva-text mt-5 text-sm">Total XP</p>
+       <p id="xpLarge" data-template-id="stat-xp-value" class="canva-text mt-1 font-bold">0</p>
       </article>
       <article data-template-id="stat-badges-card" class="canva-card stat-card glass section-card p-5">
        <div class="icon-shell">
         <i data-lucide="medal" class="w-5 h-5"></i>
        </div>
-       <p data-template-id="stat-badges-label" class="canva-text mt-5 text-sm"></p>
-       <p data-template-id="stat-badges-value" class="canva-text mt-1 font-bold"></p>
+       <p data-template-id="stat-badges-label" class="canva-text mt-5 text-sm">Badge Diraih</p>
+       <p id="badgeLarge" data-template-id="stat-badges-value" class="canva-text mt-1 font-bold">0</p>
       </article>
      </section>
      <section data-template-id="progress-panel" class="canva-panel glass section-card p-6 mb-9" aria-labelledby="progress-heading">
@@ -498,8 +518,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite">
    <i data-lucide="circle-check-big" class="w-5 h-5 text-cyan-200"></i><span id="toastText"></span>
   </div>
-  <!-- Quiz page (hidden by default, opened via openMenu('quiz')) -->
-  <div id="quizPage" class="view-panel hidden" style="display:none">
+  <!-- Quiz page -->
+  <div id="quizPage" class="view-panel hidden">
     <div id="quizContainer" class="glass section-card p-6 max-w-3xl mx-auto mt-8">
       <div class="flex items-center justify-between mb-4">
         <span class="eyebrow">Soal <span id="questionNumber">1</span></span>
@@ -509,6 +529,77 @@
       <div id="options" class="flex flex-col gap-3"></div>
     </div>
   </div>
+
+  <!-- Certificate page -->
+  <section id="certificatePage" class="view-panel hidden">
+    <div class="glass section-card p-8 mb-8 max-w-3xl mx-auto mt-8">
+      <p class="eyebrow mb-2">Sertifikat</p>
+      <h2 class="font-bold text-3xl mb-6">Sertifikat Kelulusan</h2>
+      <div class="certificate glass section-card p-8 text-center rounded-3xl border-2 border-cyan-400/40">
+        <h1 class="text-3xl font-bold text-cyan-300 mb-2">Cyber Security Academy</h1>
+        <p class="text-slate-300 mb-6">Sertifikat ini diberikan kepada:</p>
+        <p id="certNama"  class="text-2xl font-bold mb-2"></p>
+        <p id="certLevel" class="text-cyan-400 mb-4"></p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 text-sm">
+          <div class="glass p-3 rounded-xl"><p class="text-slate-400">XP</p><p id="certXP"    class="font-bold"></p></div>
+          <div class="glass p-3 rounded-xl"><p class="text-slate-400">Quiz</p><p id="certQuiz"  class="font-bold"></p></div>
+          <div class="glass p-3 rounded-xl"><p class="text-slate-400">Game</p><p id="certGame"  class="font-bold"></p></div>
+          <div class="glass p-3 rounded-xl"><p class="text-slate-400">Badge</p><p id="certBadge" class="font-bold"></p></div>
+        </div>
+        <p id="certDate" class="mt-6 text-slate-400 text-sm"></p>
+        <div id="certificateStatus" class="mt-4 font-bold"></div>
+      </div>
+      <div class="flex gap-3 mt-6 justify-center flex-wrap">
+        <button onclick="downloadCertificate()" class="cyber-button">⬇ Download PDF</button>
+        <button onclick="shareCertificate()"    class="cyber-button">🔗 Bagikan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game page -->
+  <section id="gamePage" class="view-panel hidden">
+    <div class="glass section-card p-8 mb-8">
+      <p class="eyebrow mb-2">Mini Games</p>
+      <h2 class="font-bold text-3xl mb-2">Cyber Security Games</h2>
+      <p class="text-slate-300">Pilih mini game untuk melatih skill keamanan siber dan kumpulkan XP.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+      <article class="game-card glass section-card p-6 text-center">
+        <div class="badge-icon mx-auto mb-4" style="font-size:2.5rem">🔐</div>
+        <h3 class="font-bold text-xl mb-2">Password Master</h3>
+        <p class="text-sm text-slate-300 mb-4">Buat password kuat dan dapatkan XP.</p>
+        <button onclick="playGame('password')" class="cyber-button w-full">Main</button>
+      </article>
+      <article class="game-card glass section-card p-6 text-center">
+        <div class="badge-icon mx-auto mb-4" style="font-size:2.5rem">🎣</div>
+        <h3 class="font-bold text-xl mb-2">Phishing Hunter</h3>
+        <p class="text-sm text-slate-300 mb-4">Deteksi email phishing sebelum terlambat.</p>
+        <button onclick="playGame('phishing')" class="cyber-button w-full">Main</button>
+      </article>
+      <article class="game-card glass section-card p-6 text-center">
+        <div class="badge-icon mx-auto mb-4" style="font-size:2.5rem">🛡</div>
+        <h3 class="font-bold text-xl mb-2">Firewall Defense</h3>
+        <p class="text-sm text-slate-300 mb-4">Putuskan mana traffic yang harus diblokir.</p>
+        <button onclick="playGame('firewall')" class="cyber-button w-full">Main</button>
+      </article>
+      <article class="game-card glass section-card p-6 text-center">
+        <div class="badge-icon mx-auto mb-4" style="font-size:2.5rem">🌐</div>
+        <h3 class="font-bold text-xl mb-2">Network Puzzle</h3>
+        <p class="text-sm text-slate-300 mb-4">Urutkan topologi jaringan yang benar.</p>
+        <button onclick="playGame('network')" class="cyber-button w-full">Main</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- Leaderboard page -->
+  <section id="leaderboardPage" class="view-panel hidden">
+    <div class="glass section-card p-8 mb-8">
+      <p class="eyebrow mb-2">Leaderboard</p>
+      <h2 class="font-bold text-3xl mb-2">Peringkat Global</h2>
+      <p class="text-slate-300">Top 10 pelajar berdasarkan total XP.</p>
+    </div>
+    <div id="leaderboard" class="max-w-2xl mx-auto"></div>
+  </section>
 
   <!-- Quiz Summary Modal -->
   <div id="quizSummaryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -552,8 +643,10 @@
       }
 
       function switchRole(role) {
-        document.querySelectorAll(".view-panel").forEach(panel => panel.classList.remove("active"));
-        document.getElementById(role === "student" ? "studentView" : "adminView").classList.add("active");
+        // Delegate to app.js view system to avoid hidden/active class conflict
+        if (typeof showViewPanel === 'function') {
+          showViewPanel(role === "student" ? "studentView" : "adminView");
+        }
         document.querySelectorAll("[data-role]").forEach(button => {
           const selected = button.dataset.role === role;
           button.classList.toggle("active", selected);
