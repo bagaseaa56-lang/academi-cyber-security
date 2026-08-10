@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "judul": "Firewall",
+    "gambar": "assets/images/placeholder.svg",
+    "deskripsi": "Firewall adalah sistem keamanan jaringan yang mengontrol lalu lintas data masuk dan keluar berdasarkan aturan keamanan."
+  },
+  {
+    "id": 2,
+    "judul": "Enkripsi",
+    "gambar": "assets/images/placeholder.svg",
+    "deskripsi": "Enkripsi mengubah data menjadi kode sehingga hanya pihak yang memiliki kunci yang dapat membacanya."
+  },
+  {
+    "id": 3,
+    "judul": "VPN",
+    "gambar": "assets/images/placeholder.svg",
+    "deskripsi": "VPN membuat koneksi aman melalui internet publik."
+  },
+  {
+    "id": 4,
+    "judul": "IDS",
+    "gambar": "assets/images/placeholder.svg",
+    "deskripsi": "IDS mendeteksi aktivitas mencurigakan pada jaringan komputer."
+  },
+  {
+    "id": 5,
+    "judul": "IPS",
+    "gambar": "assets/images/placeholder.svg",
+    "deskripsi": "IPS mendeteksi sekaligus memblokir serangan secara otomatis."
+  }
+]

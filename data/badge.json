@@ -1,0 +1,17 @@
+[
+  {
+    "nama":"Beginner",
+    "nilai":40,
+    "icon":"🥉"
+  },
+  {
+    "nama":"Intermediate",
+    "nilai":70,
+    "icon":"🥈"
+  },
+  {
+    "nama":"Cyber Expert",
+    "nilai":90,
+    "icon":"🥇"
+  }
+]

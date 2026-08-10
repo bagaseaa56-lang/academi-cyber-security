@@ -1,0 +1,35 @@
+[
+  {
+    "id":1,
+    "soal":"Firewall berfungsi untuk ....",
+    "opsi":[
+      "Menghapus Virus",
+      "Menyaring lalu lintas jaringan",
+      "Menambah RAM",
+      "Membuat Website"
+    ],
+    "jawaban":1
+  },
+  {
+    "id":2,
+    "soal":"VPN digunakan untuk ....",
+    "opsi":[
+      "Mengganti Password",
+      "Membuat koneksi aman",
+      "Menghapus Malware",
+      "Menambah Bandwidth"
+    ],
+    "jawaban":1
+  },
+  {
+    "id":3,
+    "soal":"Enkripsi bertujuan ....",
+    "opsi":[
+      "Mempercepat Internet",
+      "Mengubah data menjadi kode rahasia",
+      "Menghapus File",
+      "Memblokir WiFi"
+    ],
+    "jawaban":1
+  }
+]
